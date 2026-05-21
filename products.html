@@ -1,0 +1,285 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Aurevia</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="hocl-nav">
+  <div class="nav-left">
+    <a href="shop.html">Shop</a> <span class="nav-divider">|</span>
+    <a href="feedback.html">Feedback</a> <span class="nav-divider">|</span>
+    <a href="#">Contact</a> <span class="nav-divider">|</span>
+    <a href="#">Store Locator</a>
+  </div>
+  <div class="logo" onclick="window.location.href='index.html'">AUREVIA</div>
+  <div class="nav-right">
+    <a href="#" class="nav-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </a>
+    <a href="cart.html">Cart</a>
+    <a href="cart.html" class="nav-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+      <span id="cart-count-nav">0</span>
+    </a>
+  </div>
+</nav>
+
+    <section class="products-page">
+        <div class="page-header">
+            <h1 id="category-title">Loading...</h1>
+            <p id="category-subtitle">Premium skincare collection</p>
+            <a href="shop.html" class="back-btn">← Back to Categories</a>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="search-input" placeholder="🔍 Search products...">
+            <select id="sort-select">
+                <option value="name">Sort by Name</option>
+                <option value="price-low">Price: Low → High</option>
+                <option value="price-high">Price: High → Low</option>
+                <option value="new">Newest First</option>
+            </select>
+        </div>
+
+        <div class="products-grid" id="product-grid"></div>
+    </section>
+
+    <script>
+const CART_KEY = 'aurevia-cart';
+
+const allProducts = {
+
+facewash: [
+{id:1,name:"Aurevia Gentle Rose Cleanser",price:29.99,img:"https://k-beautyskin.com/wp-content/uploads/2025/10/Aromatica-Reviving-Rose-Infusion-Cream-Cleanser-145g.webp",desc:"Rose water + chamomile for sensitive skin",category:"facewash"},
+
+{id:2,name:"Aurevia Charcoal Detox Wash",price:34.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7tiCnyyJ69-W_Oa3972e522BmNuGLqBMlEw&s",desc:"Deep pore cleansing with activated charcoal",category:"facewash"},
+
+{id:3,name:"Aurevia Vitamin C Brightening",price:36.99,img:"https://suspire.in/cdn/shop/files/vit-c-fw_1800x1800.jpg?v=1694146675",desc:"20% Vitamin C for radiant glow",category:"facewash"},
+
+{id:4,name:"Aurevia Tea Tree Oil Control",price:32.99,img:"https://m.media-amazon.com/images/I/81wqdJ56WbL._AC_UF350,350_QL80_.jpg",desc:"Mattifying for oily skin",category:"facewash"},
+
+{id:5,name:"Aurevia Hyaluronic Hydrate",price:38.99,img:"https://aqualogica.in/cdn/shop/files/1.3_Photoshoot_e4945968-abc6-4c24-aae0-00a96f48fef1.jpg?v=1738914725",desc:"3x hyaluronic acid hydration",category:"facewash"},
+
+{id:6,name:"Aurevia AHA/BHA Exfoliate",price:39.99,img:"https://images-static.nykaa.com/media/catalog/product/f/4/f4e6003AMINU00000005_01.jpg?tr=w-500",desc:"Salicylic + glycolic exfoliation",category:"facewash"},
+
+{id:7,name:"Aurevia Centella Calming",price:33.99,img:"https://rukminim2.flixcart.com/image/480/480/xif0q/face-wash/w/o/a/125-centella-poremizing-cleansing-foam-skin1004-original-imaheackzgvhhvdm.jpeg?q=90",desc:"Soothing calming cleanser",category:"facewash"},
+
+{id:8,name:"Aurevia Silk Protein Luxury",price:44.99,img:"https://m.media-amazon.com/images/I/41klsCDFU3L._AC_UF1000,1000_QL80_.jpg",desc:"Silk proteins for smooth texture",category:"facewash"},
+
+{id:9,name:"Aurevia Niacinamide 10%",price:37.99,img:"https://avimeeherbal.com/cdn/shop/files/1_32f04551-3238-4799-9809-fa2e4e8d07d6.jpg?v=1736929200&width=2048",desc:"Pore minimizing formula",category:"facewash"},
+
+{id:10,name:"Aurevia Peptide Youth",price:49.99,img:"https://cdn01.pharmeasy.in/dam/products_otc/W63580/ayouthveda-acne-enemy-face-wash-6.3-1695119718.jpg?dim=480x480&q=75",desc:"Anti-aging peptide wash",category:"facewash"}
+],
+
+sunscreen: [
+{id:101,name:"Aurevia Sheer Glow SPF 50+",price:49.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfhun8ISMFlyldGLxOwdDfxNOMy2HObWbUUQ&s",desc:"Broad-spectrum protection",category:"sunscreen"},
+
+{id:102,name:"Aurevia Hydrate SPF 50",price:54.99,img:"https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=400&h=400&fit=crop",desc:"Hydration + SPF care",category:"sunscreen"},
+
+{id:103,name:"Aurevia Mineral Shield SPF 50",price:59.99,img:"https://images.unsplash.com/photo-1612817288484-6f916006741a?w=400&h=400&fit=crop",desc:"Mineral reef-safe sunscreen",category:"sunscreen"},
+
+{id:104,name:"Aurevia Tinted Dew SPF 40",price:52.99,img:"https://images.unsplash.com/photo-1629732047847-50219e9c5aef?w=400&h=400&fit=crop",desc:"Tinted moisturizing SPF",category:"moisturizer"},
+
+{id:105,name:"Aurevia Urban Defense SPF 50",price:48.99,img:"https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?w=400&h=400&fit=crop",desc:"Pollution protection formula",category:"sunscreen"},
+
+{id:106,name:"Aurevia Luxury Silk SPF 50",price:69.99,img:"https://images.unsplash.com/photo-1611080541599-8c6dbde6ed28?w=400&h=400&fit=crop",desc:"Luxury gold infused SPF",category:"sunscreen"},
+
+{id:107,name:"Aurevia Daily SPF 30",price:42.99,img:"https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&h=400&fit=crop",desc:"Everyday lightweight sunscreen",category:"sunscreen"},
+
+{id:108,name:"Aurevia Sport SPF 50",price:47.99,img:"https://images.unsplash.com/photo-1629198735660-e39ea93f5c18?w=400&h=400&fit=crop",desc:"Sweat resistant SPF",category:"sunscreen"},
+
+{id:109,name:"Aurevia Kids SPF 50",price:39.99,img:"https://5.imimg.com/data5/SELLER/Default/2025/4/501903126/ER/XZ/DF/221812213/aureva-sunscreen-500x500.png",desc:"Gentle protection for kids",category:"sunscreen"},
+
+{id:110,name:"Aurevia Glow SPF 40",price:55.99,img:"https://gwayurvedic.com/cdn/shop/files/glow-fair-sunscreen-40.jpg?v=1723132040",desc:"Glow enhancing sunscreen",category:"sunscreen"}
+],
+
+lipbalm: [
+{id:201,name:"Aurevia Rose Velvet Lip Balm",price:19.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQKrMNvFdqVijHRzGokDtaHN4nOVqGlFxR6qQ&s",desc:"Rose tint hydration",category:"lipbalm"},
+
+{id:202,name:"Aurevia Berry Plump Gloss",price:24.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQH8X--DdYeqCYTBW7LdQQip1u9Gaylm9zXcw&s",desc:"Berry plumping gloss",category:"lipbalm"},
+
+{id:203,name:"Aurevia Vanilla Nourish",price:18.99,img:"https://np-live-21.slatic.net/kf/S6543ea2bf67443e0a97971486d298729O.jpg",desc:"Vanilla shea moisture",category:"lipbalm"},
+
+{id:204,name:"Aurevia Nude Matte Balm",price:22.99,img:"https://araviorganic.com/cdn/shop/files/CTLB_533x.jpg?v=1773990003",desc:"Soft matte finish",category:"lipbalm"},
+
+{id:205,name:"Aurevia Peptide Repair",price:26.99,img:"https://kojaindia.com/cdn/shop/files/download_67.png?v=1699337830&width=1000",desc:"Repairing peptide balm",category:"lipbalm"}
+],
+
+bodycare: [
+{id:301,name:"Aurevia Shea Body Lotion",price:28.99,img:"https://images.unsplash.com/photo-1611930021592-a8cfd5319ceb?w=400&h=400&fit=crop",desc:"Organic shea hydration",category:"bodycare"},
+
+{id:302,name:"Aurevia Argan Body Oil",price:34.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3iomT-RYv8pHOUoqpytwxy7Ce9-r40srllA&s",desc:"Argan glow body oil",category:"bodycare"},
+
+{id:303,name:"Aurevia Silk Body Cream",price:39.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR-Nydkhdlidd4J-wc2qBMS9OpqcQxyB3Lscw&s",desc:"Luxury silk cream",category:"bodycare"},
+
+
+{id:304,name:"Aurevia Exfoliating Scrub",price:32.99,img:"https://images.unsplash.com/photo-1619451427882-6aaaded0cc61?w=400&h=400&fit=crop",desc:"Coffee sugar scrub",category:"bodycare"},
+
+{id:305,name:"Aurevia Hand Repair Cream",price:24.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR33cKENoRtVG1LZcIR9EzSaDMm1MYjjdIWaQ&s",desc:"Intensive hand care",category:"bodycare"}
+],
+
+combo: [
+{id:401,name:"Aurevia Starter Kit",price:89.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSsm72FQFxqLmxkJYvAj_PTcuhHa2wGDNpLyQ&s",desc:"5 skincare essentials",category:"combo"},
+
+{id:402,name:"Glow Essentials Duo",price:129.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTOoS0ca9wFfDIWm8vRsvYTbGTBZZLPCh-Heg&s",desc:"Glow skincare duo",category:"combo"},
+
+{id:403,name:"Travel Essentials",price:69.99,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0AnsGJZzxxsOZ_Pot1qEtXshjDdapznRv_w&s",desc:"Mini skincare set",category:"combo"},
+
+{id:404,name:"Luxury Pamper Set",price:199.99,img:"https://rukmini1.flixcart.com/image/1500/1500/xif0q/combo-kit/f/7/1/love-story-luxury-bath-body-care-gift-box-gift-set-combo-for-men-original-imahgwj9mjqfmpsu.jpeg?q=70",desc:"Luxury pamper collection",category:"combo"},
+
+{id:405,name:"Night Repair Trio",price:119.99,img:"https://m.media-amazon.com/images/I/61JORms17YL._AC_UF350,350_QL80_.jpg",desc:"Night skincare trio",category:"combo"}
+]
+
+};
+
+            
+
+        // ── Helpers ───────────────────────────────────────────────────────────
+
+        function getCart() {
+            try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function saveCart(cart) {
+            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+        }
+
+        function totalItems(cart) {
+            return cart.reduce((sum, item) => sum + item.quantity, 0);
+        }
+
+        function updateCartCount() {
+            const count = totalItems(getCart());
+            document.querySelectorAll('#cart-count-nav').forEach(el => el.textContent = count);
+        }
+
+        // ── Add to cart (keyed by product id, NOT array index) ───────────────
+
+        function addToCart(id, name, price, img, desc, category) {
+            const cart = getCart();
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ id, name, price, img, desc, category, quantity: 1 });
+            }
+
+            saveCart(cart);
+            updateCartCount();
+            showNotification(`${name} added to cart!`, 'success');
+        }
+
+        // ── Rendering ─────────────────────────────────────────────────────────
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            // Use data-id attribute to safely pass id; avoid inline string escaping issues
+            card.innerHTML = `
+                <div class="product-img">
+                    <img src="${product.img}" alt="${product.name}" loading="lazy">
+                    <div class="category-badge">${product.category.toUpperCase()}</div>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-title">${product.name}</h3>
+                    <p class="product-desc">${product.desc}</p>
+                    <div class="product-price">$${product.price.toFixed(2)}</div>
+                    <button class="add-to-cart" data-id="${product.id}">ADD TO CART</button>
+                </div>
+            `;
+            // Attach event via JS so no escaping issues with names/descs
+            card.querySelector('.add-to-cart').addEventListener('click', () =>
+                addToCart(product.id, product.name, product.price, product.img, product.desc, product.category)
+            );
+            return card;
+        }
+
+        function renderProducts(products) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;padding:40px;opacity:.6;">No products found.</p>';
+                return;
+            }
+            products.forEach(p => grid.appendChild(createProductCard(p)));
+        }
+
+        // ── Category loading ──────────────────────────────────────────────────
+
+        function loadCategoryProducts(category) {
+            const categoryData = allProducts[category] || allProducts.facewash;
+            const titles = {
+                facewash:  { title: "Facewash Collection",       subtitle: "Deep cleansing for radiant skin" },
+                sunscreen: { title: "Sunscreen & Moisturisers",  subtitle: "Premium sun protection + hydration" },
+                lipbalm:   { title: "Lip Balms Collection",      subtitle: "Velvety smooth lip care" },
+                bodycare:  { title: "Body Care Essentials",      subtitle: "Complete body nourishment" },
+                combo:     { title: "Combo Deals",               subtitle: "Best value skincare bundles" }
+            };
+            document.getElementById('category-title').textContent    = titles[category]?.title    || 'Products';
+            document.getElementById('category-subtitle').textContent = titles[category]?.subtitle || 'Premium collection';
+            renderProducts(categoryData);
+        }
+
+        // ── Filters ───────────────────────────────────────────────────────────
+
+        function setupFilters(categoryProducts) {
+            const searchInput = document.getElementById('search-input');
+            const sortSelect  = document.getElementById('sort-select');
+
+            function apply() {
+                const term = searchInput.value.toLowerCase();
+                let results = categoryProducts.filter(p =>
+                    p.name.toLowerCase().includes(term) || p.desc.toLowerCase().includes(term)
+                );
+                const sort = sortSelect.value;
+                if      (sort === 'price-low')  results.sort((a, b) => a.price - b.price);
+                else if (sort === 'price-high') results.sort((a, b) => b.price - a.price);
+                else if (sort === 'new')        results.sort((a, b) => b.id - a.id);
+                else                            results.sort((a, b) => a.name.localeCompare(b.name));
+                renderProducts(results);
+            }
+
+            searchInput.addEventListener('input', apply);
+            sortSelect.addEventListener('change', apply);
+        }
+
+        // ── Notification ──────────────────────────────────────────────────────
+
+        function showNotification(message, type = 'info') {
+            const n = document.createElement('div');
+            n.className = 'notification';
+            n.style.cssText = `
+                position:fixed;top:100px;right:20px;
+                background:${type === 'success' ? '#c5a059' : '#666'};
+                color:#fff;padding:15px 25px;border-radius:8px;
+                z-index:10000;box-shadow:0 10px 30px rgba(0,0,0,.3);
+                font-weight:500;animation:slideIn .3s ease;
+            `;
+            n.textContent = message;
+            document.body.appendChild(n);
+            setTimeout(() => n.remove(), 3000);
+        }
+
+        // ── Init ──────────────────────────────────────────────────────────────
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const category = new URLSearchParams(window.location.search).get('category') || 'facewash';
+            const categoryProducts = allProducts[category] || allProducts.facewash;
+            loadCategoryProducts(category);
+            setupFilters(categoryProducts);
+            updateCartCount();
+        });
+    </script>
+</body>
+</html>  
+
+
+ 
+
+ 

@@ -1,0 +1,234 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Aurevia</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="hocl-nav">
+  <div class="nav-left">
+    <a href="shop.html">Shop</a> <span class="nav-divider">|</span>
+    <a href="feedback.html">Feedback</a> <span class="nav-divider">|</span>
+    <a href="#">Contact</a> <span class="nav-divider">|</span>
+    <a href="#">Store Locator</a>
+  </div>
+  <div class="logo" onclick="window.location.href='index.html'">AUREVIA</div>
+  <div class="nav-right">
+    <a href="#" class="nav-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </a>
+    <a href="cart.html">Cart</a>
+    <a href="cart.html" class="nav-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+      <span id="cart-count-nav">0</span>
+    </a>
+  </div>
+</nav>
+
+    <!-- CART SECTION -->
+    <section class="cart-page">
+
+        <div class="page-header">
+            <h1>Your Cart</h1>
+            <p>Luxury skincare selected for you</p>
+        </div>
+
+        <div class="cart-container">
+
+            <!-- CART ITEMS -->
+            <div id="cart-items"></div>
+
+            <!-- CART SUMMARY -->
+            <div class="cart-summary">
+
+                <h3>Order Summary</h3>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Free</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Tax (8%)</span>
+                    <span id="cart-tax">$0.00</span>
+                </div>
+
+                <hr>
+
+                <div class="summary-row total">
+                    <strong>Total</strong>
+                    <strong id="cart-total">$0.00</strong>
+                </div>
+
+                <!-- UPDATED CHECKOUT BUTTON -->
+                <button onclick="goToCheckout()" class="checkout-btn">
+                    Proceed to Checkout
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <script>
+
+        // LOAD CART WHEN PAGE OPENS
+        document.addEventListener('DOMContentLoaded', function () {
+            loadCart();
+        });
+
+        // LOAD CART ITEMS
+        function loadCart() {
+
+            const cart = JSON.parse(localStorage.getItem('aurevia-cart')) || [];
+
+            const cartItems = document.getElementById('cart-items');
+
+            let subtotal = 0;
+
+            // EMPTY CART
+            if (cart.length === 0) {
+
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Your cart is empty</h2>
+                        <p>Add products from the shop page.</p>
+
+                        <button onclick="window.location.href='shop.html'">
+                            Continue Shopping
+                        </button>
+                    </div>
+                `;
+
+                updateSummary(0);
+
+                return;
+            }
+
+            cartItems.innerHTML = '';
+
+            // DISPLAY ITEMS
+            cart.forEach((item, index) => {
+
+                const itemTotal = item.price * item.quantity;
+
+                subtotal += itemTotal;
+
+                const cartItem = document.createElement('div');
+
+                cartItem.className = 'cart-item';
+
+                cartItem.innerHTML = `
+                    <div class="cart-item-info">
+
+                        <h3>${item.name}</h3>
+
+                        <p>$${item.price.toFixed(2)}</p>
+
+                    </div>
+
+                    <div class="cart-item-actions">
+
+                        <button onclick="changeQuantity(${index}, -1)">-</button>
+
+                        <span>${item.quantity}</span>
+
+                        <button onclick="changeQuantity(${index}, 1)">+</button>
+
+                        <button onclick="removeItem(${index})">
+                            Remove
+                        </button>
+
+                    </div>
+
+                    <div class="cart-item-total">
+                        $${itemTotal.toFixed(2)}
+                    </div>
+                `;
+
+                cartItems.appendChild(cartItem);
+            });
+
+            updateSummary(subtotal);
+        }
+
+        // UPDATE SUMMARY
+        function updateSummary(subtotal) {
+
+            const tax = subtotal * 0.08;
+
+            const total = subtotal + tax;
+
+            document.getElementById('cart-subtotal').textContent =
+                `$${subtotal.toFixed(2)}`;
+
+            document.getElementById('cart-tax').textContent =
+                `$${tax.toFixed(2)}`;
+
+            document.getElementById('cart-total').textContent =
+                `$${total.toFixed(2)}`;
+        }
+
+        // CHANGE QUANTITY
+        function changeQuantity(index, change) {
+
+            const cart = JSON.parse(localStorage.getItem('aurevia-cart')) || [];
+
+            cart[index].quantity += change;
+
+            // REMOVE IF QUANTITY BECOMES 0
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+
+            localStorage.setItem('aurevia-cart', JSON.stringify(cart));
+
+            loadCart();
+        }
+
+        // REMOVE ITEM
+        function removeItem(index) {
+
+            const cart = JSON.parse(localStorage.getItem('aurevia-cart')) || [];
+
+            cart.splice(index, 1);
+
+            localStorage.setItem('aurevia-cart', JSON.stringify(cart));
+
+            loadCart();
+        }
+
+        // UPDATED CHECKOUT FUNCTION
+        function goToCheckout() {
+
+            const cart = JSON.parse(localStorage.getItem('aurevia-cart')) || [];
+
+            // CHECK EMPTY CART
+            if (cart.length === 0) {
+
+                alert("Your cart is empty!");
+
+                return;
+            }
+
+            // REDIRECT TO PAYMENT PAGE
+            window.location.href = "payment.html";
+        }
+
+    </script>
+
+</body>
+</html>
